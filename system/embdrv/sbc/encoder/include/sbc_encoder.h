@@ -30,8 +30,6 @@
 #include <stdbool.h>
 #include <string.h>
 
-#include "bt_target.h"
-
 /*DEFINES*/
 #ifndef FALSE
 #define FALSE 0

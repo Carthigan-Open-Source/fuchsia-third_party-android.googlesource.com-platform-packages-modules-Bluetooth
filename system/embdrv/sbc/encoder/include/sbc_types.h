@@ -27,8 +27,6 @@
 
 #include <stdint.h>
 
-#include "bt_target.h"
-
 #define abs32(x) (((x) >= 0) ? (x) : (-(x)))
 
 #endif
