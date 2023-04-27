@@ -30,6 +30,8 @@
 #include <stdbool.h>
 #include <string.h>
 
+#include "bt_target.h"
+
 /*DEFINES*/
 #ifndef FALSE
 #define FALSE 0
@@ -199,9 +201,9 @@ extern "C" {
 
 /* Encode the frame using SBC. The output is written into |output|. Return
  * number of bytes written. */
-extern uint32_t SBC_Encode(SBC_ENC_PARAMS* strEncParams, int16_t* input,
-                           uint8_t* output);
-extern void SBC_Encoder_Init(SBC_ENC_PARAMS* strEncParams);
+uint32_t SBC_Encode(SBC_ENC_PARAMS* strEncParams, int16_t* input,
+                    uint8_t* output);
+void SBC_Encoder_Init(SBC_ENC_PARAMS* strEncParams);
 
 #ifdef __cplusplus
 }
