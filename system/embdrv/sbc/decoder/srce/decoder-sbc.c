@@ -318,6 +318,10 @@ OI_STATUS OI_CODEC_SBC_DecodeFrame(OI_CODEC_SBC_DECODER_CONTEXT* context, const 
    * data that we don't actually need.
    */
   framelen = OI_CODEC_SBC_CalculateFramelen(&context->common.frameInfo);
+  if (context->mSbcEnabled) {
+    /* mSBC is designed with 8 bits of zeros at the end for padding. */
+    framelen += 1;
+  }
   if (*frameBytes < framelen) {
     TRACE(("-OI_CODEC_SBC_DecodeFrame: OI_CODEC_SBC_NOT_ENOUGH_BODY_DATA"));
     return OI_CODEC_SBC_NOT_ENOUGH_BODY_DATA;
@@ -358,44 +362,7 @@ OI_STATUS OI_CODEC_SBC_DecodeFrame(OI_CODEC_SBC_DECODER_CONTEXT* context, const 
   }
   TRACE(("-OI_CODEC_SBC_DecodeFrame: %d", status));
 
-  /* mSBC is designed with 8 bits of zeros at the end for padding. */
-  if (context->mSbcEnabled) {
-    *frameBytes -= 1;
-  }
-
   return status;
-}
-
-OI_STATUS OI_CODEC_SBC_SkipFrame(OI_CODEC_SBC_DECODER_CONTEXT* context, const OI_BYTE** frameData,
-                                 uint32_t* frameBytes) {
-  OI_STATUS status;
-  OI_UINT framelen;
-  OI_UINT headerlen;
-  uint8_t crc;
-
-  status = FindSyncword(context, frameData, frameBytes);
-  if (!OI_SUCCESS(status)) {
-    return status;
-  }
-  if (*frameBytes < SBC_HEADER_LEN) {
-    return OI_CODEC_SBC_NOT_ENOUGH_HEADER_DATA;
-  }
-  OI_SBC_ReadHeader(&context->common, *frameData);
-  framelen = OI_SBC_CalculateFrameAndHeaderlen(&context->common.frameInfo, &headerlen);
-  if (*frameBytes < headerlen) {
-    return OI_CODEC_SBC_NOT_ENOUGH_HEADER_DATA;
-  }
-  crc = OI_SBC_CalculateChecksum(&context->common.frameInfo, *frameData);
-  if (crc != context->common.frameInfo.crc) {
-    return OI_CODEC_SBC_CHECKSUM_MISMATCH;
-  }
-  if (*frameBytes < framelen) {
-    return OI_CODEC_SBC_NOT_ENOUGH_BODY_DATA;
-  }
-  context->bufferedBlocks = 0;
-  *frameData += framelen;
-  *frameBytes -= framelen;
-  return OI_OK;
 }
 
 uint8_t OI_CODEC_SBC_FrameCount(OI_BYTE* frameData, uint32_t frameBytes) {
